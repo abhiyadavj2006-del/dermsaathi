@@ -49,6 +49,7 @@
       <div class="label">Photo of the concern (optional) <span class="hi">/ Samasya ki photo (vaikalpik)</span></div>
       <input type="file" id="photo" accept="image/*">
       <div class="note">Preview only — the photo stays on your phone. It is NOT uploaded, stored or sent anywhere. / Sirf preview — photo aapke phone par hi rehta hai, kahin upload ya store nahi hota.</div>
+      <div class="note" style="margin-top:6px">Photo tip: good light, close-up of the problem area, steady hand — a clear photo gives a better result. / Photo tip: achhi roshni, samasya ka close-up, haath stable rakhen — saaf photo se behtar result milta hai.</div>
       <img id="photoPreview" alt="Photo preview">
     </div>
 
@@ -109,6 +110,7 @@
   <div class="card" id="result">
     <div class="urgency" id="urgencyBox"></div>
     <p id="scoreLine" class="note"></p>
+    <div id="steroidWarning" class="disclaimer" style="display:none;background:#fef3c7;border-color:#f59e0b"><b>Steroid cream warning:</b> Your answers point to an itchy, spreading rash. Do NOT apply a steroid or steroid-combination cream from the chemist without a doctor — it can make a fungal infection worse and harder to treat.<br><b>Steroid cream ki chetavni:</b> Aapke jawab khujli wale, phailne wale daane ki taraf ishara karte hain. Doctor ke bina chemist se steroid ya steroid-mix cream na lagayen — isse fungal infection aur badh sakta hai aur ilaaj mushkil ho sakta hai.</div>
     <h3>Why this result / Yeh result kyun?</h3>
     <ul id="reasons"></ul>
     <h3>What to do next / Aage kya karen?</h3>
@@ -174,6 +176,13 @@ document.getElementById("triageForm").addEventListener("submit", async function 
   const box = document.getElementById("urgencyBox");
   box.textContent = URGENCY_LABEL[data.urgency];
   box.className = "urgency " + data.urgency;
+  // Steroid-cream warning: shown only when the answers point to an itchy,
+  // spreading rash AND the triage result is amber/red. This does not change
+  // the triage rules — urgency and score still come from the server.
+  const fungalPattern = (answers.pain_itching === "moderate" || answers.pain_itching === "severe")
+    && (answers.spreading === "slowly" || answers.spreading === "fast");
+  document.getElementById("steroidWarning").style.display =
+    (fungalPattern && (data.urgency === "amber" || data.urgency === "red")) ? "block" : "none";
   document.getElementById("scoreLine").textContent =
     "Score: " + data.score + " / " + data.max_score + (data.photo_provided ? " · Photo attached (preview only)" : "");
   document.getElementById("reasons").innerHTML = data.reasons.length
