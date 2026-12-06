@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DermSaathi — Skin Health Companion / त्वचा स्वास्थ्य साथी</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f4f7f5; color: #1c2b22; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  header { background: #0b2c4a; color: #fff; padding: 22px 18px; border-radius: 12px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 4px 0 0; color: #cfe3d8; font-size: 14px; }
+  .card { background: #fff; border: 1px solid #dfe7e1; border-radius: 12px; padding: 18px; margin-top: 14px; }
+  .q { margin-bottom: 18px; }
+  .q legend, .q .label { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .q .hi { color: #5a6b60; font-weight: 400; font-size: 13px; }
+  .opts label { display: block; padding: 8px 10px; border: 1px solid #dfe7e1; border-radius: 8px; margin: 6px 0; cursor: pointer; }
+  .opts input { margin-right: 8px; }
+  .opts label:has(input:checked) { border-color: #0e7c7b; background: #eef7f6; }
+  button { background: #0e7c7b; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; font-size: 16px; cursor: pointer; width: 100%; }
+  button:hover { background: #0b6564; }
+  #photoPreview { max-width: 100%; border-radius: 8px; margin-top: 10px; display: none; }
+  .note { font-size: 13px; color: #5a6b60; }
+  #result { display: none; }
+  .urgency { font-size: 22px; font-weight: 800; padding: 12px; border-radius: 8px; text-align: center; color: #fff; }
+  .urgency.green { background: #1a7f37; }
+  .urgency.amber { background: #b7791f; }
+  .urgency.red { background: #c0392b; }
+  #result ul { padding-left: 20px; }
+  #result li { margin: 6px 0; }
+  .clinic { border-top: 1px solid #eee; padding: 10px 0; }
+  .clinic b { display: block; }
+  .demo-badge { display: inline-block; background: #fff3cd; color: #664d03; border: 1px solid #ffecb5; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .disclaimer { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 12px; font-size: 13px; margin-top: 14px; }
+  #error { display: none; color: #c0392b; font-weight: 700; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DermSaathi</h1>
+    <p>AI-powered skin-health companion for rural India &middot; त्वचा स्वास्थ्य साथी</p>
+    <p>Photo + 5 simple questions &rarr; red / amber / green urgency. Guidance only — never a diagnosis.</p>
+  </header>
+
+  <div class="card">
+    <div class="q">
+      <div class="label">Photo of the concern (optional) <span class="hi">/ Samasya ki photo (vaikalpik)</span></div>
+      <input type="file" id="photo" accept="image/*">
+      <div class="note">Preview only — the photo stays on your phone. It is NOT uploaded, stored or sent anywhere. / Sirf preview — photo aapke phone par hi rehta hai, kahin upload ya store nahi hota.</div>
+      <img id="photoPreview" alt="Photo preview">
+    </div>
+
+    <form id="triageForm">
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 18px">
+        <legend>1. How long has this been there? <span class="hi">/ Yeh kab se hai?</span></legend>
+        <div class="opts">
+          <label><input type="radio" name="duration" value="less_than_3_days" required> Less than 3 days / 3 din se kam</label>
+          <label><input type="radio" name="duration" value="3_to_14_days"> 3–14 days / 3–14 din</label>
+          <label><input type="radio" name="duration" value="more_than_2_weeks"> More than 2 weeks / 2 hafte se zyada</label>
+          <label><input type="radio" name="duration" value="more_than_month"> More than a month / Ek mahine se zyada</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 18px">
+        <legend>2. Pain or itching? <span class="hi">/ Dard ya khujli kitni hai?</span></legend>
+        <div class="opts">
+          <label><input type="radio" name="pain_itching" value="none" required> None / Bilkul nahi</label>
+          <label><input type="radio" name="pain_itching" value="mild"> Mild / Halki</label>
+          <label><input type="radio" name="pain_itching" value="moderate"> Moderate / Madhyam</label>
+          <label><input type="radio" name="pain_itching" value="severe"> Severe / Tez</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 18px">
+        <legend>3. Is it spreading? <span class="hi">/ Kya yeh phail raha hai?</span></legend>
+        <div class="opts">
+          <label><input type="radio" name="spreading" value="no" required> No / Nahi</label>
+          <label><input type="radio" name="spreading" value="slowly"> Slowly / Dheere-dheere</label>
+          <label><input type="radio" name="spreading" value="fast"> Fast / Tezi se</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 18px">
+        <legend>4. Do you have fever? <span class="hi">/ Kya bukhaar hai?</span></legend>
+        <div class="opts">
+          <label><input type="radio" name="fever" value="no" required> No / Nahi</label>
+          <label><input type="radio" name="fever" value="mild"> Mild fever / Halka bukhaar</label>
+          <label><input type="radio" name="fever" value="high"> High fever / Tez bukhaar</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 18px">
+        <legend>5. Who is affected? <span class="hi">/ Yeh kisko hai?</span></legend>
+        <div class="opts">
+          <label><input type="radio" name="who" value="adult" required> Adult / Vayask</label>
+          <label><input type="radio" name="who" value="child"> Child / Bachcha</label>
+          <label><input type="radio" name="who" value="elderly"> Elderly person / Buzurg vyakti</label>
+          <label><input type="radio" name="who" value="pregnant"> Pregnant woman / Garbhvati mahila</label>
+        </div>
+      </fieldset>
+
+      <button type="submit">Check urgency / Jaanch karen</button>
+      <div id="error"></div>
+    </form>
+  </div>
+
+  <div class="card" id="result">
+    <div class="urgency" id="urgencyBox"></div>
+    <p id="scoreLine" class="note"></p>
+    <h3>Why this result / Yeh result kyun?</h3>
+    <ul id="reasons"></ul>
+    <h3>What to do next / Aage kya karen?</h3>
+    <ul id="steps"></ul>
+    <div id="clinicsBlock" style="display:none">
+      <h3>Nearest care options / Nazdeeki swasthya kendra</h3>
+      <span class="demo-badge">DEMO DATA — sample list, verify before real use</span>
+      <div id="clinics"></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <b>Guidance only, not a diagnosis.</b> DermSaathi gives guidance only — it is not a diagnosis and not a substitute for a doctor. If you are worried, see a dermatologist.<br>
+    <b>Sirf margdarshan, nidaan nahi.</b> DermSaathi sirf margdarshan deta hai — yeh nidaan (diagnosis) nahi hai aur doctor ki jagah nahi le sakta. Agar chinta hai to dermatologist se milen.
+  </div>
+</div>
+
+<script>
+const URGENCY_LABEL = {
+  green: "GREEN — Safe self-care / HARA — Surakshit dekhbhal",
+  amber: "AMBER — See a doctor soon / PEELA — Jald doctor se milen",
+  red: "RED — See a doctor promptly / LAAL — Turant doctor se milen"
+};
+
+// Photo: preview only, never uploaded anywhere.
+document.getElementById("photo").addEventListener("change", function (e) {
+  const file = e.target.files[0];
+  const img = document.getElementById("photoPreview");
+  if (!file) { img.style.display = "none"; return; }
+  const reader = new FileReader();
+  reader.onload = function (ev) { img.src = ev.target.result; img.style.display = "block"; };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("triageForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const err = document.getElementById("error");
+  err.style.display = "none";
+  const form = new FormData(e.target);
+  const answers = {};
+  for (const key of ["duration", "pain_itching", "spreading", "fever", "who"]) {
+    answers[key] = form.get(key);
+  }
+  answers.photo_provided = !!document.getElementById("photo").files.length;
+  let res;
+  try {
+    res = await fetch("/api/triage", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(answers)
+    });
+  } catch (ex) {
+    err.textContent = "Could not reach the server. / Server se sampark nahi ho paya.";
+    err.style.display = "block";
+    return;
+  }
+  const data = await res.json();
+  if (!res.ok) {
+    err.textContent = "Error: " + (data.error || "unknown");
+    err.style.display = "block";
+    return;
+  }
+  const box = document.getElementById("urgencyBox");
+  box.textContent = URGENCY_LABEL[data.urgency];
+  box.className = "urgency " + data.urgency;
+  document.getElementById("scoreLine").textContent =
+    "Score: " + data.score + " / " + data.max_score + (data.photo_provided ? " · Photo attached (preview only)" : "");
+  document.getElementById("reasons").innerHTML = data.reasons.length
+    ? data.reasons.map(r => "<li>" + r.en + " <span class='note'>/ " + r.hi + "</span> (+" + r.points + ")</li>").join("")
+    : "<li>No concerning signs in your answers. / Aapke jawabon me koi chinta wala lakshan nahi.</li>";
+  document.getElementById("steps").innerHTML =
+    data.next_steps.map(s => "<li>" + s.en + " <span class='note'>/ " + s.hi + "</span></li>").join("");
+  const clinicsBlock = document.getElementById("clinicsBlock");
+  if (data.needs_doctor) {
+    const clinics = await (await fetch("/api/clinics")).json();
+    document.getElementById("clinics").innerHTML = clinics.clinics.map(c =>
+      "<div class='clinic'><b>" + c.name + "</b>" + c.type + " · " + c.area +
+      " · ~" + c.distance_km + " km<br>" + c.timings + "</div>").join("");
+    clinicsBlock.style.display = "block";
+  } else {
+    clinicsBlock.style.display = "none";
+  }
+  document.getElementById("result").style.display = "block";
+  document.getElementById("result").scrollIntoView({behavior: "smooth"});
+});
+</script>
+</body>
+</html>
